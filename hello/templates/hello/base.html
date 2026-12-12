@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Name Words{% endblock %}</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 700px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #222;
+      background: #abd6f9;
+    }
+    nav a { margin-right: 1rem; text-decoration: none; color: #3a5bd9; font-weight: 600; }
+    a { color: #8800ff; }
+    .muted { color: #666; }
+    .word {
+      display: inline-block;
+      background: #ff95dcdb;
+      padding: .25rem .7rem;
+      border-radius: 1rem;
+      margin: .2rem;
+    }
+    .stats { font-size: 1.1rem; }
+    ul.plain { list-style: none; padding: 0; }
+    ul.plain li { padding: .5rem 0; border-bottom: 1px solid #e5e5e5; }
+
+    /* Forms */
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+    .field input[type="text"], .field select { padding: .4rem; font-size: 1rem; min-width: 16rem; }
+    .field input[type="radio"] + label, .field div label { display: inline; font-weight: normal; }
+    .field small { display: block; margin-top: .2rem; }
+    .errorlist { color: #b00020; list-style: none; padding: 0; margin: .25rem 0; }
+    button, .button {
+      display: inline-block;
+      background: #3a5bd9; color: white; border: none;
+      padding: .5rem 1rem; border-radius: .4rem; font-size: 1rem;
+      cursor: pointer; text-decoration: none;
+    }
+    button.danger { background: #b00020; }
+    .actions { margin-left: .5rem; font-size: .9rem; }
+    .actions a { margin-right: .4rem; }
+
+    /* Account links in the nav bar */
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 0; }
+    .account { margin-left: auto; }
+    form.inline { display: inline; }
+    button.link {
+      background: none; color: #3a5bd9; padding: 0; font-weight: 600;
+      font-size: 1rem; text-decoration: none; cursor: pointer;
+    }
+
+    /* Report */
+    .filters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0 1rem; background: rgba(255,255,255,.6); padding: 1rem; border-radius: .5rem;
+    }
+    .filters .field select, .filters .field input { min-width: 0; width: 100%; box-sizing: border-box; }
+    .filter-buttons { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; }
+    .card { background: white; border-radius: .5rem; padding: .75rem; }
+    .card .big { display: block; font-size: 1.6rem; font-weight: 700; }
+    table.data { width: 100%; border-collapse: collapse; background: white; border-radius: .5rem; overflow: hidden; }
+    table.data th, table.data td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #e5e5e5; }
+    table.data th { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'name_list' %}">Names</a>
+    <a href="{% url 'description_create' %}">Describe a name</a>
+    <a href="{% url 'suggest_name' %}">Suggest a name</a>
+    <a href="{% url 'report' %}">Report</a>
+
+    <span class="account">
+      {% if user.is_authenticated %}
+        Hi, <a href="{% url 'profile' %}">{{ user.username }}</a>
+        <!-- Logging out must be a POST form (not a plain link) for security. -->
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'signup' %}">Sign up</a>
+      {% endif %}
+    </span>
+  </nav>
+  <hr>
+
+  {% block content %}{% endblock %}
+</body>
+</html>

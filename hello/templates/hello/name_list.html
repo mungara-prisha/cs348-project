@@ -1,0 +1,29 @@
+{% extends "hello/base.html" %}
+
+{% block title %}All names{% endblock %}
+
+{% block content %}
+  <h1>Names</h1>
+
+  {% if needs_feedback %}
+    <h2>Needs feedback</h2>
+    <p class="muted">Nobody has described these yet.</p>
+    {% for n in needs_feedback %}
+      <a class="word" href="{% url 'name_detail' n.id %}">{{ n.text }}</a>
+    {% endfor %}
+    <h2>All names</h2>
+  {% endif %}
+
+  <ul class="plain">
+    {% for n in names %}
+      <li>
+        <a href="{% url 'name_detail' n.id %}">{{ n.text }}</a>
+        <span class="muted">
+          — {{ n.num_descriptions }} word{{ n.num_descriptions|pluralize }}
+        </span>
+      </li>
+    {% empty %}
+      <li class="muted">No names yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

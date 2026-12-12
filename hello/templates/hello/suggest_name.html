@@ -1,0 +1,21 @@
+{% extends "hello/base.html" %}
+
+{% block title %}Suggest a name{% endblock %}
+
+{% block content %}
+  <h1>Suggest a name</h1>
+  <p class="muted">Considering a name? Add it here and see what words others think of.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit">Add name</button>
+    <a href="{% url 'name_list' %}">Cancel</a>
+  </form>
+{% endblock %}

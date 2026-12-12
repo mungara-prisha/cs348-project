@@ -1,0 +1,22 @@
+{% extends "hello/base.html" %}
+
+{% block title %}Your profile{% endblock %}
+
+{% block content %}
+  <h1>Your profile</h1>
+  {% if not has_profile %}
+    <p class="muted">Before describing names, tell us where you're from.</p>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit">Save</button>
+  </form>
+{% endblock %}

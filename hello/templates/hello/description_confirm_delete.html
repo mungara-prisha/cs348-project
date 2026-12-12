@@ -1,0 +1,19 @@
+{% extends "hello/base.html" %}
+
+{% block title %}Delete description{% endblock %}
+
+{% block content %}
+  <h1>Delete this description?</h1>
+
+  <p class="stats">
+    <strong>{{ description.name_text }}</strong>: "{{ description.word }}"
+    <span class="muted">— {{ description.country_name }}</span>
+  </p>
+  <p class="muted">This can't be undone.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Yes, delete it</button>
+    <a href="{% url 'name_detail' description.name_id %}">Cancel</a>
+  </form>
+{% endblock %}

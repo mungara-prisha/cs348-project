@@ -1,0 +1,80 @@
+{% extends "hello/base.html" %}
+
+{% block title %}Report{% endblock %}
+
+{% block content %}
+  <h1>Report/Stats</h1>
+  <p class="muted">Choose any filters, then click Show report. Leave a filter blank to include everything.</p>
+
+  <!-- method="get" puts the filters in the address bar, so a report can be bookmarked or shared. -->
+  <form method="get" class="filters">
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="filter-buttons">
+      <button type="submit">Show report</button>
+      <a href="{% url 'report' %}">Clear filters</a>
+    </div>
+  </form>
+
+  <h2>Summary</h2>
+  <div class="cards">
+    <div class="card"><span class="big">{{ stats.total }}</span>description{{ stats.total|pluralize }}</div>
+    <div class="card"><span class="big">{{ stats.distinct_words }}</span>different word{{ stats.distinct_words|pluralize }}</div>
+    <div class="card"><span class="big">{{ stats.num_countries }}</span>countr{{ stats.num_countries|pluralize:"y,ies" }}</div>
+    <div class="card"><span class="big">{{ stats.num_names }}</span>name{{ stats.num_names|pluralize }}</div>
+    <div class="card"><span class="big">{{ stats.num_people }}</span>{{ stats.num_people|pluralize:"person,people" }}</div>
+    <div class="card"><span class="big">{{ stats.avg_per_name|floatformat:1|default:"—" }}</span>avg. descriptions per name</div>
+  </div>
+
+  <h2>Most common words</h2>
+  {% for w in top_words %}
+    <span class="word">{{ w.word }} ({{ w.count }})</span>
+  {% empty %}
+    <p class="muted">No matching descriptions.</p>
+  {% endfor %}
+
+  <h2>By connection to the name</h2>
+  <table class="data">
+    <thead>
+      <tr><th>Connection</th><th>Descriptions</th><th>Share</th><th>Top word</th></tr>
+    </thead>
+    <tbody>
+      {% for row in breakdown %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td>{{ row.count }}</td>
+          <td>{{ row.percent }}%</td>
+          <td>{{ row.top_word|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Matching descriptions</h2>
+  <table class="data">
+    <thead>
+      <tr><th>Name</th><th>Word</th><th>By</th><th>Country</th><th>Region</th><th>Connection</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for d in descriptions %}
+        <tr>
+          <td><a href="{% url 'name_detail' d.name_id %}">{{ d.name_text }}</a></td>
+          <td>{{ d.word }}</td>
+          <td>{{ d.username }}</td>
+          <td>{{ d.country_name|default:"—" }}</td>
+          <td>{{ d.region_name|default:"—" }}</td>
+          <td>{{ d.connection_label }}</td>
+          <td>{{ d.created_at|date:"M j, Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">No descriptions match these filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

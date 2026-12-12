@@ -1,0 +1,33 @@
+{% extends "hello/base.html" %}
+
+{% block title %}{% if description %}Edit description{% else %}Describe a name{% endif %}{% endblock %}
+
+{% block content %}
+  {% if description %}
+    <h1>Edit description</h1>
+  {% else %}
+    <h1>Describe a name</h1>
+    <p class="muted">What's the first word that comes to mind?</p>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+
+    <button type="submit">Save</button>
+    {% if description %}
+      <a href="{% url 'name_detail' description.name_id %}">Cancel</a>
+    {% else %}
+      <a href="{% url 'name_list' %}">Cancel</a>
+    {% endif %}
+  </form>
+{% endblock %}

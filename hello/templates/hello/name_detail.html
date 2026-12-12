@@ -1,0 +1,53 @@
+{% extends "hello/base.html" %}
+
+{% block title %}{{ name.text }}{% endblock %}
+
+{% block content %}
+  <h1>{{ name.text }}</h1>
+  {% if added_by %}
+    <p class="muted">
+      Suggested by {{ added_by }}
+      {% if can_delete %}· <a href="{% url 'name_delete' name.id %}">Delete</a>{% endif %}
+    </p>
+  {% endif %}
+
+  <p class="stats">
+        {{ have_count }} from people who have this name
+    · {{ know_count }} from people who know someone with it
+
+  </p>
+
+  {% if my_description %}
+    <p><a class="button" href="{% url 'description_edit' my_description.id %}">Edit your description of {{ name.text }}</a></p>
+  {% else %}
+    <p><a class="button" href="{% url 'description_create' %}?name={{ name.text|urlencode }}">Describe {{ name.text }}</a></p>
+  {% endif %}
+
+  <h2>Most common words</h2>
+  {% for w in top_words %}
+    <span class="word">{{ w.word }} ({{ w.count }})</span>
+  {% empty %}
+    <p class="muted">No descriptions yet.</p>
+  {% endfor %}
+
+  <h2>All descriptions</h2>
+  <ul class="plain">
+    {% for d in descriptions %}
+      <li>
+        <strong>{{ d.word }}</strong>
+        <span class="muted">— {{ d.username }}{% if d.country_name %}, {{ d.country_name }}{% endif %}</span>
+        {% if d.user_id == user.id %}
+          <span class="actions">
+            <a href="{% url 'description_edit' d.id %}">Edit</a>
+            <a href="{% url 'description_delete' d.id %}">Delete</a>
+          </span>
+        {% endif %}
+
+      </li>
+    {% empty %}
+      <li class="muted">Be the first to describe {{ name.text }}.</li>
+    {% endfor %}
+  </ul>
+
+  <p><a href="{% url 'name_list' %}">← Back to all names</a></p>
+{% endblock %}
